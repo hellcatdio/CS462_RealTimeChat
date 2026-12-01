@@ -1,0 +1,117 @@
+<main class="shell">
+  <section class="login-card" *ngIf="!username; else chatView">
+    <div class="brand-mark">R</div>
+    <p class="eyebrow">CS 462 · NETWORKING PROJECT</p>
+    <h1>Make a connection.</h1>
+    <p class="intro">A small space for real-time conversations. Choose a name and find your room.</p>
+
+    <label for="username">YOUR USERNAME</label>
+    <input id="username" [(ngModel)]="usernameInput" maxlength="24"
+      placeholder="e.g. Alex" (keydown.enter)="joinChat()">
+
+    <label for="room">START IN</label>
+    <select id="room" [(ngModel)]="selectedRoom">
+      <option *ngFor="let room of rooms" [value]="room.name"># {{ room.name }}</option>
+    </select>
+
+    <p class="error" *ngIf="connectionError">{{ connectionError }}</p>
+    <button class="primary join-button" (click)="joinChat()" [disabled]="connecting">
+      {{ connecting ? 'Connecting…' : 'Join the conversation' }} <span>→</span>
+    </button>
+    <p class="fine-print">Demo application · Messages are not saved</p>
+  </section>
+
+  <ng-template #chatView>
+    <section class="chat-layout">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <div class="brand-mark small">R</div>
+          <div><strong>relay</strong><span>NETWORK CHAT</span></div>
+        </div>
+
+        <div class="workspace-label">WORKSPACE <span>⌄</span></div>
+        <div class="section-label">CHAT ROOMS</div>
+        <button *ngFor="let room of rooms" class="room-button"
+          [class.active]="selectedRoom === room.name"
+          (click)="connectToRoom(room.name)">
+          <span class="hash">#</span>
+          <span class="room-name">{{ room.name }}</span>
+          <span class="room-arrow" *ngIf="selectedRoom === room.name">›</span>
+        </button>
+
+        <div class="sidebar-bottom">
+          <div class="avatar">{{ username.charAt(0).toUpperCase() }}</div>
+          <div class="profile"><strong>{{ username }}</strong><span>Chat participant</span></div>
+          <button class="leave-button" title="Leave chat" (click)="leaveChat()">↪</button>
+        </div>
+      </aside>
+
+      <section class="conversation">
+        <header class="topbar">
+          <div>
+            <div class="room-heading"><span>#</span> {{ selectedRoom }}</div>
+            <div class="room-subtitle">A place to chat and share ideas</div>
+          </div>
+          <div class="connection-pill" [class.offline]="!connected">
+            <span class="status-dot"></span>{{ connected ? 'Connected' : (connecting ? 'Connecting' : 'Disconnected') }}
+          </div>
+        </header>
+
+        <div class="message-area">
+          <div class="welcome">
+            <div class="welcome-icon">#</div>
+            <h2>Welcome to #{{ selectedRoom }}</h2>
+            <p>This is the beginning of the conversation. Say hello!</p>
+          </div>
+
+          <div class="message-row" *ngFor="let message of messages"
+            [class.system-row]="message.kind === 'system'"
+            [class.own-message]="message.mine">
+            <ng-container *ngIf="message.kind === 'system'; else regularMessage">
+              <span class="system-line"></span><span>{{ message.text }}</span><span class="system-line"></span>
+            </ng-container>
+            <ng-template #regularMessage>
+              <div class="message-avatar" [class.my-avatar]="message.mine">
+                {{ (message.username || '?').charAt(0).toUpperCase() }}
+              </div>
+              <div class="message-content">
+                <div class="message-meta">
+                  <strong>{{ message.username }}</strong>
+                  <time>{{ formatTime(message.timestamp) }}</time>
+                </div>
+                <p>{{ message.text }}</p>
+              </div>
+            </ng-template>
+          </div>
+        </div>
+
+        <footer class="composer-wrap">
+          <p class="error" *ngIf="connectionError">{{ connectionError }}</p>
+          <div class="composer">
+            <input [(ngModel)]="draft" [disabled]="!connected"
+              placeholder="Message #{{ selectedRoom }}"
+              (keydown)="onMessageKeydown($event)" maxlength="2000">
+            <button class="send-button" (click)="sendMessage()"
+              [disabled]="!connected || !draft.trim()" aria-label="Send message">↑</button>
+          </div>
+          <div class="composer-hint">Press <kbd>Enter</kbd> to send · <kbd>Shift + Enter</kbd> for a new line</div>
+        </footer>
+      </section>
+
+      <aside class="members">
+        <div class="members-title">ROOM MEMBERS <span>{{ users.length }}</span></div>
+        <div class="online-label"><span class="status-dot"></span> ONLINE — {{ users.length }}</div>
+        <div class="member" *ngFor="let user of users">
+          <div class="member-avatar">{{ user.charAt(0).toUpperCase() }}</div>
+          <span>{{ user }}<small *ngIf="user === username">You</small></span>
+          <i></i>
+        </div>
+        <div class="network-note">
+          <span>⌁</span>
+          <strong>Live connection</strong>
+          <p>Messages are delivered through a persistent WebSocket connection to the chat server.</p>
+        </div>
+      </aside>
+    </section>
+  </ng-template>
+</main>
