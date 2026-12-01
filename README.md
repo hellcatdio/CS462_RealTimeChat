@@ -209,7 +209,7 @@ or cloud service is required.
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/RealTimeChatApplication.git
+git clone https://github.com/hellcatdio/RealTimeChatApplication.git
 ```
 
 Navigate into the project directory:
